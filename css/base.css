@@ -26,6 +26,7 @@ a{color:inherit}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}
 .foot .brand{margin-right:auto}
 .foot a:not(.brand){display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:599px){.foot .brand{flex:0 0 100%;margin:0}.foot .wrap>span{flex:0 0 100%}}
 /* what's playing, always within reach */
 .dock{position:fixed;z-index:50;left:50%;bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;max-width:calc(100% - 28px);padding:7px 7px 7px 20px;border-radius:99px;background:#07161ff2;color:#fff;box-shadow:0 0 0 1px #ffffff2e,0 14px 40px #0008;font-size:16px;transform:translate(-50%,150%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 .dock.on{transform:translate(-50%,0);visibility:visible;transition-delay:0s}
