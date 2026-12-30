@@ -11,16 +11,44 @@ export const level=id=>on.get(id)?.v??0;
 /** Loudness right now, 0 to 1. */
 export function loudness(){if(!mix.meter||!on.size)return 0;mix.meter.getFloatTimeDomainData(mix.wave);let s=0;for(const x of mix.wave)s+=x*x;return Math.min(1,Math.sqrt(s/mix.wave.length)*7)}
 export const mix={meter:null,wave:null};
-function start(){
+const MINUTES=10,short=/^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)$/.test(location.hostname)&&Number(new URLSearchParams(location.search).get('minutes'));
+const seconds=60*(short>0&&short<MINUTES?short:MINUTES),sources=new Set();
+let bus,end=0,alarm,idle,tail=0,suspending,expired=false;
+function session(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch{}}
+function sleep(){
+ clearTimeout(idle);idle=null;if(on.size||!ctx)return;
+ session('auto');suspending=ctx.suspend().catch(()=>{});
+}
+function empty(){
+ if(on.size)return;
+ clearTimeout(alarm);end=0;bus=null;
+ const left=tail-ctx.currentTime;
+ if(left>0&&ctx.state==='running')idle=setTimeout(sleep,left*1000);else sleep();
+}
+function check(){
+ clearTimeout(alarm);if(!end)return;
+ const left=end-ctx.currentTime;
+ if(left>0){alarm=setTimeout(check,Math.max(50,left*1000));return}
+ on.clear();empty();tell();expired=true;notice();
+}
+function notice(){if(expired&&!document.hidden){expired=false;say('Your '+MINUTES+' minutes are up. Tap a sound to play again.')}}
+document.addEventListener('visibilitychange',()=>{check();notice()});
+async function resume(){
+ const pending=suspending;
+ await Promise.all([pending,ctx.resume()]);
+ if(pending===suspending)suspending=null;
+ if(!on.size&&ctx.state==='running')empty();
+}
+async function start(){
+ clearTimeout(idle);idle=null;session('playback');
  if(!ctx){
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   master=ctx.createGain();master.gain.value=.85;
   const soft=ctx.createDynamicsCompressor();soft.threshold.value=-9;soft.knee.value=8;soft.ratio.value=6;
   mix.meter=ctx.createAnalyser();mix.meter.fftSize=1024;mix.wave=new Float32Array(1024);
   master.connect(soft).connect(mix.meter).connect(ctx.destination);
  }
- if(ctx.state!=='running')ctx.resume();
+ if(suspending||ctx.state!=='running')await resume();
 }
 function file(id){
  if(!files.has(id)){
@@ -32,22 +60,32 @@ function file(id){
 export async function play(id,v=.6){
  if(on.has(id))return;
  if(on.size>=MAX)return say('Five at a time. Turn one off to add another.');
- start();const row={v,busy:true};on.set(id,row);tell();
+ const row={v,busy:true};on.set(id,row);tell();
  try{
-  const buf=await file(id);if(on.get(id)!==row)return;
+  const [,buf]=await Promise.all([start(),file(id)]);if(on.get(id)!==row)return;
+  if(ctx.state!=='running')await resume();
+  check();if(on.get(id)!==row)return;
+  if(ctx.state!=='running')throw Error(ctx.state);
   const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=buf;src.loop=true;
   // The file wraps past both ends of the loop, so any encoder silence stays outside it.
   src.loopStart=.12;src.loopEnd=.12+LENGTH[id];
-  gain.gain.value=0;gain.gain.setTargetAtTime(curve(row.v),ctx.currentTime,.5);
-  src.connect(gain).connect(master);src.start(0,.12);Object.assign(row,{src,gain,busy:false});tell();
- }catch{if(on.get(id)===row){on.delete(id);tell();say(SOUNDS[id][0]+' didn’t load. Tap it to try again.')}}
+  const now=ctx.currentTime;
+  gain.gain.value=0;gain.gain.setTargetAtTime(curve(row.v),now,.5);
+  // One fade downstream of the sliders. A fresh mix can start while the old one dies away.
+  if(!bus){bus=ctx.createGain();bus.connect(master);end=now+seconds;
+   bus.gain.setValueAtTime(1,Math.max(now,end-8));bus.gain.linearRampToValueAtTime(0,end);check()}
+  src.connect(gain).connect(bus);src.start(now,.12);src.stop(end);
+  sources.add(src);src.onended=()=>{sources.delete(src);if(!on.size&&idle&&tail<=ctx.currentTime)sleep();else check()};
+  Object.assign(row,{src,gain,busy:false});tell();
+ }catch{if(on.get(id)===row){on.delete(id);if(ctx)empty();else session('auto');tell();say(SOUNDS[id][0]+' didn’t load. Tap it to try again.')}}
 }
 const curve=v=>v*v*1.9;
-export function stop(id){const r=on.get(id);if(!r)return;on.delete(id);if(r.src){r.gain.gain.cancelScheduledValues(ctx.currentTime);r.gain.gain.setTargetAtTime(0,ctx.currentTime,.25);r.src.stop(ctx.currentTime+1.6)}tell()}
+function remove(id){const r=on.get(id);on.delete(id);if(r.src){const now=ctx.currentTime,until=Math.min(end,now+1.6);r.gain.gain.cancelScheduledValues(now);r.gain.gain.setTargetAtTime(0,now,.25);r.src.stop(until);tail=Math.max(tail,until)}tell()}
+export function stop(id){if(on.has(id)){remove(id);empty()}}
 export const toggle=id=>on.has(id)?stop(id):play(id);
 export function volume(id,v){const r=on.get(id);if(!r)return;r.v=v;r.gain?.gain.setTargetAtTime(curve(v),ctx.currentTime,.06)}
 export const silence=()=>[...on.keys()].forEach(stop);
-export function setMix(m){for(const id of [...on.keys()])if(!(id in m))stop(id);for(const [id,v] of Object.entries(m))on.has(id)?(volume(id,v),tell()):play(id,v)}
+export function setMix(m){for(const id of [...on.keys()])if(!(id in m))remove(id);for(const [id,v] of Object.entries(m))on.has(id)?(volume(id,v),tell()):play(id,v);if(ctx)empty()}
 let box,timer;
 export function say(t){box??=Object.assign(document.body.appendChild(document.createElement('div')),{className:'say',role:'status'});box.textContent='';requestAnimationFrame(()=>box.textContent=t);clearTimeout(timer);timer=setTimeout(()=>box.textContent='',4200)}
 /** Fills `el` with one button and volume slider per sound. */
@@ -65,4 +103,4 @@ export function dock(near){
  const show=()=>{const n=[...on.keys()].map(i=>SOUNDS[i][0]);if(n.length)d.firstChild.textContent=n.length>2?n.length+' sounds playing':n.join(' + ');d.classList.toggle('on',away&&n.length>0)};
  listen(show);if(near)new IntersectionObserver(([e])=>{away=!e.isIntersecting;show()},{threshold:.15}).observe(near);
 }
-addEventListener('pagehide',()=>{if(on.size)silence()});
+addEventListener('pagehide',()=>{if(!ctx)return;for(const src of sources){src.stop();src.disconnect()}sources.clear();on.clear();tail=0;empty();tell()});

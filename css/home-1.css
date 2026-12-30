@@ -85,6 +85,15 @@ main>section{padding-block:clamp(72px,10vw,150px)}
 .foot{color:#cfe4e8}
 @media(max-width:1000px){.pair{grid-template-columns:1fr;gap:56px}.pair figure+figure{margin-top:0}}
 /* wide photograph on computers and sideways phones */
+@media(min-aspect-ratio:1/1){
+.water .ocean{position:absolute;inset:0;opacity:0;transition:opacity 1.4s}.water .ocean.in{opacity:1}.water .ocean video{opacity:1;transition:none}
+.thing[data-s=purr]{transition-duration:1.2s}
+.pass[data-s=grove]{-webkit-mask-image:linear-gradient(90deg,#0000,#000 24%,#000 76%,#0000);mask-image:linear-gradient(90deg,#0000,#000 24%,#000 76%,#0000)}
+.pass[data-s=grove] video{transition:none}.pass[data-s=grove]:not(.on) video{opacity:0!important;transition:opacity .8s}
+.pass[data-s=forest]{left:var(--sx);width:var(--w);-webkit-mask:none;mask:none}
+.pass[data-s=forest] video{position:absolute;top:0;width:36%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000);mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000)}
+.pass[data-s=forest] video:nth-child(2){transform:scaleX(-1)}
+}
 @media(min-aspect-ratio:1/1){.hero{--go:calc(var(--full)*.85);--hold:calc(var(--full)*.75)}.pin{--th:206px}.stage,.pass{--w:max(100cqw,(100cqh - var(--th))*2.08);--h:calc(var(--w)*.5625);--from:calc(95cqh - var(--h)*.36);--to:max(var(--h)*-.09,min(0px,100cqh - var(--th) - var(--h)*.85));--sx:calc((100cqw - var(--w))/2);--tx:.34007;--tw:.31654}.part{-webkit-mask-composite:source-in;mask-composite:intersect}.pass{-webkit-mask:linear-gradient(90deg,#0000,#000 12%,#000 86%,#0000);mask:linear-gradient(90deg,#0000,#000 12%,#000 86%,#0000)}
 .tall{inset:0 auto 0 34.007%;width:31.654%}.water{left:35%;top:38.611%;width:65%;height:48.889%}.sky{height:auto;aspect-ratio:9/16;background:url(/coast/sky-wide.webp) 0 0/100% 100%;aspect-ratio:1530/1300;min-height:125cqh;transform:translateY(-22cqh)}}
 @media(max-width:1000px){.tiles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-22px;padding-inline:22px;max-width:none}.tiles li{flex:0 0 100px;height:98px;scroll-snap-align:center}}
