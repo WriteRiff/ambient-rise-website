@@ -41,4 +41,4 @@ a{color:inherit}
 .vol::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--on,#fff)}
 [aria-busy=true]{animation:wait 1s ease-in-out infinite alternate}
 @keyframes wait{to{opacity:.55}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;transition-delay:0s!important}}

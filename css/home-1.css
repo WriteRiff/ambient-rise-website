@@ -1,45 +1,47 @@
 body{background:#081c28;color:#fff6e4}
 h2{font-size:clamp(34px,4.6vw,60px)}h3{font-size:24px}
-/* The first swipe: stars, then the shore, with the moon rising. js/coast.js sets the numbers from 0 to 1. */
+/* The first swipe: stars, then the shore, with the moon rising. The browser ties each move to the scroll by itself; coast.js does it only for older browsers.
+   Everything is written as it looks at the end; the keyframes at the bottom of this file say where it comes from. */
 /* --go is the swipe that raises the moon, --hold the extra swipe during which the finished scene stays put */
 .hero{position:relative;--full:100vh;--go:calc(var(--full)*.95);--hold:calc(var(--full)*.7);height:calc(var(--full) + var(--go) + var(--hold));background:#07141d}
 @supports(height:1lvh){.hero{--full:100lvh}}
 /* on touch screens a hard flick stops here once; coast.js takes .catch off as soon as it has */
 .rest{position:absolute;top:var(--go);left:0;width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always}
 @media(pointer:coarse) and (prefers-reduced-motion:no-preference){.catch{scroll-snap-type:y proximity}}
-.pin{position:sticky;top:0;height:100vh;height:100lvh;--bar:0px;overflow:hidden;isolation:isolate;container-type:size;background:#050d18;--tilt:0;--moon:0;--warm:1;--lit:0;--dawn:.75;--words:1;--tray:0;--cue:1;--th:184px}
-@supports(height:1dvh){.pin{--bar:calc(100lvh - 100dvh)}}
+.pin{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;isolation:isolate;container-type:size;background:#050d18;--th:184px}
+@supports(height:1svh){.cue{--bar:calc(100lvh - 100svh)}}
 video::-webkit-media-controls-start-playback-button{display:none}
-.sky{position:absolute;inset:0 0 auto;height:125cqh;background:url(/coast/sky.webp) 50% 0/cover;transform:translateY(calc(var(--tilt)*-22cqh));will-change:transform}
+.sky{position:absolute;inset:0 0 auto;height:125cqh;background:url(/coast/sky.webp) 50% 0/cover;transform:translateY(-22cqh);will-change:transform}
 /* tall photograph on phones */
-.stage,.pass{--w:max(100cqw,(100cqh - var(--th))*.654);--h:calc(var(--w)*1.7778);--from:calc(94cqh - var(--h)*.375);--to:max(var(--h)*-.1,min(0px,100cqh - var(--th) - var(--h)*.835));--sx:calc((100cqw - var(--w))*.66);--move:calc(var(--from) + (var(--to) - var(--from))*var(--tilt));--tx:0;--tw:1}
-.stage{position:absolute;top:0;left:var(--sx);width:var(--w);height:var(--h);transform:translateY(var(--move));will-change:transform}
+.stage,.pass{--w:max(100cqw,(100cqh - var(--th))*.654);--h:calc(var(--w)*1.7778);--from:calc(94cqh - var(--h)*.375);--to:max(var(--h)*-.1,min(0px,100cqh - var(--th) - var(--h)*.835));--sx:calc((100cqw - var(--w))*.66);--tx:0;--tw:1}
+.stage{position:absolute;top:0;left:var(--sx);width:var(--w);height:var(--h);transform:translateY(var(--to));will-change:transform}
 .stage .full{position:absolute;inset:0;width:100%;height:100%}
-.lit{opacity:var(--lit)}picture.lit{position:absolute;inset:0;-webkit-mask:linear-gradient(#0000,#000 11%);mask:linear-gradient(#0000,#000 11%)}
-.tall,.heaven{position:absolute;inset:0}.tall>*,.heaven>*{position:absolute}
-.heaven{clip-path:inset(-60% -120% 60.29%)}
+.lit{will-change:opacity}picture.lit{position:absolute;inset:0}
+.tall{position:absolute;inset:0}.tall>*,.heaven i,.moon{position:absolute}
+/* a plain box that ends at the horizon, and inside it the photograph's own box again */
+.heaven{top:-60%;left:-120%;right:-120%;bottom:60.29%;overflow:hidden}.heaven>div{position:absolute;left:35.2941%;top:60.1745%;width:29.4118%;height:100.2908%}
 .stage::after{content:"";position:absolute;inset:99.8% 0 auto;height:40cqh;background:#0a0d0b}
-.dawn{left:41%;top:27%;width:50%;height:26%;background:radial-gradient(closest-side,#ffb27a8c,#d98a5a3d 45%,#0000);opacity:var(--dawn)}
-.moon{left:48.301%;top:12.831%;width:34.902%;transform:translateY(calc((1 - var(--moon))*147%));will-change:transform}
-.moon img{width:100%;height:auto}.moon .warm{position:absolute;inset:0;opacity:var(--warm)}
-.moon .halo{position:absolute;left:-53.18%;top:-53.44%;width:206.36%;max-width:none;opacity:calc(.35 + .65*var(--lit))}
+.dawn{left:41%;top:27%;width:50%;height:26%;background:radial-gradient(closest-side,#ffb27a8c,#d98a5a3d 45%,#0000);opacity:0;will-change:opacity}
+.moon{left:48.301%;top:12.831%;width:34.902%;will-change:transform}
+.moon img{width:100%;height:auto}.moon .warm{position:absolute;inset:0;opacity:0;will-change:opacity}
+.moon .halo{position:absolute;left:-53.18%;top:-53.44%;width:206.36%;max-width:none;will-change:opacity}
 .cut{left:45.948%;top:35.993%;width:40%;height:4.522%}
-.water{position:absolute;left:17.778%;top:40.781%;width:82.222%;height:43.75%;opacity:var(--lit)}
+.water{position:absolute;left:17.778%;top:40.781%;width:82.222%;height:43.75%;visibility:hidden}.water.on{visibility:visible}
 .water,.part{-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .water video{position:absolute;inset:0;width:100%;height:100%;opacity:.01;transition:opacity 1.4s}.water .in,.part.in{opacity:1}
-.thing{inset:0;opacity:0;transition:opacity .9s;pointer-events:none}.thing.on{opacity:var(--lit)}
+.thing{inset:0;opacity:0;transition:opacity .9s;pointer-events:none}.thing.on{opacity:1}
 /* these blend with the sky behind the photograph too, so they sit beside the stage, not in it */
-.pass{position:absolute;top:0;left:calc(var(--sx) + var(--w)*(var(--tx) + var(--x)*var(--tw)));width:calc(var(--w)*var(--tw)*var(--bw));height:calc(var(--h)*var(--bh));inset-block-end:auto;right:auto;transform:translateY(calc(var(--move) + var(--h)*var(--y)))}
+.pass{position:absolute;top:0;left:calc(var(--sx) + var(--w)*(var(--tx) + var(--x)*var(--tw)));width:calc(var(--w)*var(--tw)*var(--bw));height:calc(var(--h)*var(--bh));inset-block-end:auto;right:auto;transform:translateY(calc(var(--to) + var(--h)*var(--y)));opacity:1;transition:none}.pass video{opacity:0;transition:opacity .9s}.pass.on video{opacity:1}
 .part{position:absolute;opacity:0;transition:opacity .4s}.thing video{display:block;width:100%;height:100%}
 .pin::after{content:"";position:absolute;inset:0;z-index:0;background:#020810;opacity:0;transition:opacity 2s;pointer-events:none}.stormy::after{opacity:.28}
 .pin canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
 .top,.words,.cue,.tray{z-index:2}.top{position:relative;padding-top:14px}
-.words{position:relative;padding-top:clamp(20px,9cqh,96px);opacity:var(--words);transform:translateY(calc((1 - var(--words))*-24px))}
+.words{position:relative;padding-top:clamp(20px,9cqh,96px);opacity:0;transform:translateY(-24px);will-change:transform,opacity}
 .words h1{font-size:clamp(44px,5.6vw,84px);max-width:7.6em;text-shadow:0 2px 30px #04101a80}
 .words .soon{margin-top:22px}.words .soon span{background:#07192566}
-.cue{position:absolute;left:50%;bottom:calc(var(--bar) + max(14px,env(safe-area-inset-bottom)));display:grid;place-items:center;width:56px;height:56px;margin-left:-28px;border:0;border-radius:50%;background:none;opacity:var(--cue);animation:nudge 2.6s ease-in-out infinite}
+.cue{position:absolute;left:50%;bottom:calc(var(--bar,0px) + max(14px,env(safe-area-inset-bottom)));display:grid;place-items:center;width:56px;height:56px;margin-left:-28px;border:0;border-radius:50%;background:none;opacity:0}.cue svg{animation:nudge 2.6s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(7px)}}
-.tray{position:absolute;inset:auto 0 0;padding:34px 22px calc(var(--bar) + max(12px,env(safe-area-inset-bottom)));background:linear-gradient(#07141d00,#07141dd9 34%,#07141d);transform:translateY(calc((1 - var(--tray))*101%));will-change:transform;pointer-events:none}
+.tray{position:absolute;inset:auto 0 0;padding:34px 22px max(12px,env(safe-area-inset-bottom));box-shadow:0 140px 0 #07141d;translate:0 calc(var(--lift,0px)*-1);transition:translate .35s;background:linear-gradient(#07141d00,#07141dd9 34%,#07141d);will-change:transform;pointer-events:none}
 .tray.up{pointer-events:auto}.tray.up+.cue,.up~.cue{pointer-events:none}
 .tray p{text-align:center;margin-bottom:10px;font-size:17px;text-shadow:0 1px 10px #04101a}
 /* the words light up once as the buttons arrive */
@@ -84,7 +86,7 @@ main>section{padding-block:clamp(72px,10vw,150px)}
 @media(max-width:1000px){.pair{grid-template-columns:1fr;gap:56px}.pair figure+figure{margin-top:0}}
 /* wide photograph on computers and sideways phones */
 @media(min-aspect-ratio:1/1){.hero{--go:calc(var(--full)*.85);--hold:calc(var(--full)*.75)}.pin{--th:206px}.stage,.pass{--w:max(100cqw,(100cqh - var(--th))*2.08);--h:calc(var(--w)*.5625);--from:calc(95cqh - var(--h)*.36);--to:max(var(--h)*-.09,min(0px,100cqh - var(--th) - var(--h)*.85));--sx:calc((100cqw - var(--w))/2);--tx:.34007;--tw:.31654}.part{-webkit-mask-composite:source-in;mask-composite:intersect}.pass{-webkit-mask:linear-gradient(90deg,#0000,#000 12%,#000 86%,#0000);mask:linear-gradient(90deg,#0000,#000 12%,#000 86%,#0000)}
-.tall{inset:0 auto 0 34.007%;width:31.654%}.water{left:35%;top:38.611%;width:65%;height:48.889%}.sky{height:auto;aspect-ratio:9/16;background:url(/coast/sky-wide.webp) 0 0/100% 100%;aspect-ratio:1530/1300;min-height:125cqh;transform:translateY(calc(var(--tilt)*-22cqh))}}
+.tall{inset:0 auto 0 34.007%;width:31.654%}.water{left:35%;top:38.611%;width:65%;height:48.889%}.sky{height:auto;aspect-ratio:9/16;background:url(/coast/sky-wide.webp) 0 0/100% 100%;aspect-ratio:1530/1300;min-height:125cqh;transform:translateY(-22cqh)}}
 @media(max-width:1000px){.tiles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-22px;padding-inline:22px;max-width:none}.tiles li{flex:0 0 100px;height:98px;scroll-snap-align:center}}
 @media(max-width:760px){.tiles li{flex-basis:84px;height:80px;border-radius:16px}.tiles button{font-size:14px;gap:5px;padding:0 4px}.tiles svg{width:23px}.tiles .on svg{display:none}.tiles .on>button{padding:0 4px 24px}.sw{gap:10px}.sw button{width:44px;height:44px}.tiles .vol{left:9px;right:9px;width:calc(100% - 18px);bottom:0}
 
@@ -93,6 +95,23 @@ main>section{padding-block:clamp(72px,10vw,150px)}
 .five,.own .wrap,.wake{grid-template-columns:1fr;justify-items:center;gap:36px}.five>*,.own .wrap>*,.wake>*{grid-column:1!important;grid-row:auto!important}.own .phone{order:2}
 .pair figure{flex-direction:column;align-items:center}.pair figcaption{order:-1}.pair .phone{flex:none;width:min(280px,74vw)}.pair{margin-top:36px}
 .cols{grid-template-columns:1fr;gap:26px;font-size:19px}}
-@media(prefers-reduced-motion:reduce){.hero{--go:0px;--hold:0px}.cue{display:none}.shine *{animation:none!important}}
 @media(max-width:380px){.tray p{font-size:14px}}
 @media(max-height:520px){.pin{--th:104px}.tray p,.tray .tries{display:none}.words{padding-top:10px}.words h1{font-size:40px}.tiles li{height:84px;flex-basis:96px}.tiles .on svg{display:none}}
+/* ---- the swipe. Percentages are how far along it is; the curve eases each part in and out. Nothing starts at exactly 0,
+   so every layer is already painted. ---- */
+.sky,.stage,.pass,.lit,.dawn,.moon,.warm,.halo,.words,.cue,.tray{animation:1s cubic-bezier(.3333,0,.6667,1) both paused}
+.sky{animation-name:s-sky}.stage{animation-name:s-stage}.lit{animation-name:s-lit}.dawn{animation-name:s-dawn}.moon{animation-name:s-moon}.moon .warm{animation-name:s-warm}.moon .halo{animation-name:s-halo}.words{animation-name:s-words}.cue{animation-name:s-cue}.tray{animation-name:s-tray}
+.pass{animation-name:s-pass,s-lit}
+@supports(animation-timeline:scroll()){.sky,.stage,.pass,.lit,.dawn,.moon,.warm,.halo,.words,.cue,.tray{animation-timeline:scroll(root);animation-range:0px var(--go);animation-play-state:running}}
+@keyframes s-sky{0%{transform:none}90%,to{transform:translateY(-22cqh)}}
+@keyframes s-stage{0%{transform:translateY(var(--from))}90%,to{transform:translateY(var(--to))}}
+@keyframes s-pass{0%{transform:translateY(calc(var(--from) + var(--h)*var(--y)))}90%,to{transform:translateY(calc(var(--to) + var(--h)*var(--y)))}}
+@keyframes s-moon{0%,12%{transform:translateY(147%)}96%,to{transform:none}}
+@keyframes s-warm{0%,40%{opacity:1}82%,to{opacity:.003}}
+@keyframes s-lit{0%,42%{opacity:.003}94%,to{opacity:1}}
+@keyframes s-halo{0%,42%{opacity:.35}94%,to{opacity:1}}
+@keyframes s-dawn{0%,45%{opacity:.75}90%,to{opacity:0}}
+@keyframes s-words{0%,16%{opacity:1;transform:none}42%,to{opacity:0;transform:translateY(-24px)}}
+@keyframes s-cue{0%,2%{opacity:1}14%,to{opacity:0}}
+@keyframes s-tray{0%,56%{transform:translateY(101%)}98%,to{transform:none}}
+@media(prefers-reduced-motion:reduce){.hero{--go:0px;--hold:0px}.cue{display:none}.shine *,.pin *{animation:none!important}}
